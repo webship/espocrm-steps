@@ -46,6 +46,18 @@ async function stream(world) {
   return (await world.page.locator('.panel[data-name="stream"] .list-group-item').allInnerTexts().catch(() => [])).map(tidy);
 }
 
+/**
+ * Wait until the stream of the case on screen holds an entry: the panel refreshes on its own schedule after a change, so
+ * when the entry is not there after a short wait the case is opened again (as a person reloads it), and waited for.
+ */
+async function waitForStream(world, test) {
+  const first = await waitForValue(() => stream(world), (list) => list.some(test), Math.min(5000, budget(world)));
+  if (first.ok) return first;
+  await showCase(world, current(world));
+  await world.page.locator('.panel[data-name="stream"]').first().waitFor({ state: 'visible', timeout: budget(world) }).catch(() => {});
+  return waitForValue(() => stream(world), (list) => list.some(test), budget(world));
+}
+
 /** Edit the record on screen (its Edit button), do what the step does, and save it; wait until it shows again. */
 async function editAndSave(world, fn) {
   const page = world.page;
@@ -321,7 +333,7 @@ Then(/^the case should( not)? be in the team "([^"]*)"$/, async function (notCas
  */
 Then(/^the case should show the post "([^"]*)" by "([^"]*)"$/, async function (text, who) {
   current(this);
-  const result = await waitForValue(() => stream(this), (list) => list.some((e) => e.startsWith(who + ' ') && e.includes(text)), budget(this));
+  const result = await waitForStream(this, (e) => e.startsWith(who + ' ') && e.includes(text));
   if (!result.ok) throw friendly({ message: `Expected the case's stream to show the post "${text}" by ${who}, but it shows ${(result.value || []).slice(0, 6).map((e) => `"${e.slice(0, 60)}"`).join(', ') || 'nothing'}.`, hint: 'The stream shows the posts and the changes of the case, newest first, each with its author\'s name.' });
 });
 
@@ -338,7 +350,7 @@ Then(/^the case should show the post "([^"]*)" by "([^"]*)"$/, async function (t
 Then(/^the case should show the status change to "([^"]*)" by "([^"]*)"$/, async function (status, who) {
   current(this);
   const re = new RegExp(`^${who.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} updated this case ${status.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
-  const result = await waitForValue(() => stream(this), (list) => list.some((e) => re.test(e)), budget(this));
+  const result = await waitForStream(this, (e) => re.test(e));
   if (!result.ok) throw friendly({ message: `Expected the case's stream to show ${who} changing its status to ${status}, but it shows ${(result.value || []).slice(0, 6).map((e) => `"${e.slice(0, 60)}"`).join(', ') || 'nothing'}.`, hint: 'A change of status shows on the stream as "<name> updated this case <status>".' });
 });
 
