@@ -14,20 +14,40 @@ async function rows(page) {
   return (await page.locator('.list-container table tbody tr.list-row td[data-name="name"]').allInnerTexts().catch(() => [])).map(tidy);
 }
 
-/** Open the case list with a filter and a search (none: ''), and wait for its answer. */
+/** Do something on the list and wait for the site's answer to the list's request (the cases it shows). */
+async function andTheList(world, action) {
+  const page = world.page;
+  await Promise.all([
+    page.waitForResponse((r) => /\/api\/v1\/Case(?:\?|$)/.test(r.url()) && r.request().method() === 'GET', { timeout: budget(world) * 2 }).catch(() => {}),
+    action(),
+  ]);
+}
+
+/**
+ * Open the case list with a filter and a search (none: ''), and wait for its answer. The site remembers the last filter
+ * and search: the list's Reset clears them first.
+ */
 async function openList(world, filter, words) {
   const page = world.page;
   await open(world, '#Case');
   await page.locator('.search-container .filters-button').first().waitFor({ state: 'visible', timeout: budget(world) * 2 });
-  await page.locator('.search-container .filters-button').first().click();
-  await page.locator(`.search-container a[data-action="selectPreset"][data-name="${FILTERS[filter]}"]`).first().click();
+  const reset = page.locator('.search-container [data-action="reset"]').first();
+  await reset.waitFor({ state: 'visible', timeout: budget(world) }).catch(() => {});
+  if (await reset.isVisible().catch(() => false)) await andTheList(world, () => reset.click());
   const box = page.locator('input[data-name="textFilter"]').first();
-  if ((await box.inputValue()) !== words) {
+  if ((await box.inputValue().catch(() => '')) !== '') {
+    await box.fill('');
+    await andTheList(world, () => box.press('Enter'));
+  }
+  if (FILTERS[filter]) {
+    await page.locator('.search-container .filters-button').first().click();
+    await andTheList(world, () => page.locator(`.search-container a[data-action="selectPreset"][data-name="${FILTERS[filter]}"]`).first().click());
+  }
+  if (words) {
     await box.fill(words);
-    await box.press('Enter');
+    await andTheList(world, () => box.press('Enter'));
   }
   await waitForValue(async () => (await page.locator('.list-container').innerText().catch(() => '')).trim().length > 0, (v) => v, budget(world));
-  await page.waitForTimeout(800);
 }
 
 /**
