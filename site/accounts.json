@@ -1,0 +1,117 @@
+{
+  "teams": [
+    "Support",
+    "Sales"
+  ],
+  "roles": {
+    "Case agent": {
+      "assignmentPermission": "team",
+      "userPermission": "team",
+      "User": {
+        "read": "team"
+      },
+      "Case": {
+        "create": "yes",
+        "read": "team",
+        "edit": "team",
+        "delete": "no",
+        "stream": "team"
+      },
+      "Account": {
+        "create": "no",
+        "read": "team",
+        "edit": "no",
+        "delete": "no",
+        "stream": "team"
+      },
+      "Contact": {
+        "create": "no",
+        "read": "team",
+        "edit": "no",
+        "delete": "no",
+        "stream": "team"
+      }
+    },
+    "Case viewer": {
+      "assignmentPermission": "no",
+      "userPermission": "team",
+      "User": {
+        "read": "team"
+      },
+      "Case": {
+        "create": "no",
+        "read": "team",
+        "edit": "no",
+        "delete": "no",
+        "stream": "team"
+      },
+      "Account": {
+        "create": "no",
+        "read": "team",
+        "edit": "no",
+        "delete": "no",
+        "stream": "team"
+      },
+      "Contact": {
+        "create": "no",
+        "read": "team",
+        "edit": "no",
+        "delete": "no",
+        "stream": "team"
+      }
+    }
+  },
+  "users": [
+    {
+      "userName": "owner",
+      "email": "owner@example.com",
+      "first": "Owner",
+      "last": "Test",
+      "type": "admin",
+      "teams": [
+        "Support",
+        "Sales"
+      ],
+      "roles": []
+    },
+    {
+      "userName": "developer",
+      "email": "developer@example.com",
+      "first": "Developer",
+      "last": "Test",
+      "type": "regular",
+      "teams": [
+        "Support"
+      ],
+      "roles": [
+        "Case agent"
+      ]
+    },
+    {
+      "userName": "sales",
+      "email": "sales@example.com",
+      "first": "Sales",
+      "last": "Test",
+      "type": "regular",
+      "teams": [
+        "Sales"
+      ],
+      "roles": [
+        "Case agent"
+      ]
+    },
+    {
+      "userName": "viewer",
+      "email": "viewer@example.com",
+      "first": "Viewer",
+      "last": "Test",
+      "type": "regular",
+      "teams": [
+        "Support"
+      ],
+      "roles": [
+        "Case viewer"
+      ]
+    }
+  ]
+}
