@@ -4,6 +4,10 @@
 
 [![Test](https://github.com/webship/espocrm-steps/actions/workflows/test.yml/badge.svg)](https://github.com/webship/espocrm-steps/actions/workflows/test.yml)
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/espocrm-steps) · [GitHub](https://github.com/webship/espocrm-steps) · [Issues](https://github.com/webship/espocrm-steps/issues) · [Releases](https://github.com/webship/espocrm-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/espocrm-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 Cucumber step definitions for testing EspoCRM, the open-source CRM, with
 [webship-js](https://webship.co/docs/webship-js/2.0.x), a BDD browser automation harness built on Playwright and
 Cucumber-js. The pack covers the cases of a CRM:
@@ -126,6 +130,16 @@ npx cucumber-js tests/features/cases.feature       # one feature
 CUCUMBER_TAGS=@permissions npx cucumber-js         # one tag
 ```
 
+## Install
+
+```bash
+npm install --save-dev webship-js @webship-js/espocrm-steps
+```
+
+Then add its steps to `cucumber.js`, after those of webship-js, as in [From nothing to a green run](#from-nothing-to-a-green-run).
+
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-espocrm`](https://webship.co/docs/webship-workspace/1.0.x/plugins/espocrm) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-espocrm#install).
+
 ## Steps
 
 ### Test content
@@ -215,6 +229,19 @@ No scenario turns JavaScript errors off.
 - **The site is one page:** a change saves without a page load, and a field's pencil shows only while the pointer is on
   it. The steps wait for the record, the stream and the field they need.
 - **Setting a user's password again ends that user's sessions**: the build sets a password only when it differs.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of EspoCRM (the build makes them with its own tools).
+
+| User | Role in EspoCRM | What they can do |
+| --- | --- | --- |
+| `owner` | Administrator (type) | Everything |
+| `developer` | Regular user, custom role Case agent (team Support) | Works Support cases |
+| `sales` | Regular user, custom role Case agent (team Sales) | Works Sales records |
+| `viewer` | Regular user, read-only role | Reads cases |
+
+Roles as EspoCRM documents them: https://docs.espocrm.com/administration/users-management/
 
 ## Test users
 
